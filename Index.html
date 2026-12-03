@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математичний адвент — Алгебра, 8 клас</title>
+<style>
+:root{--navy:#10243a;--navy2:#183650;--gold:#f2b84b;--cream:#fff8e9;--muted:#b9c9d7;--green:#78c6a3;--red:#e98b83}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--cream);background:radial-gradient(circle at 15% 5%,#294c61 0,transparent 30%),linear-gradient(145deg,#0b1b2b,#17364a 60%,#10283a);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}
+header{text-align:center;padding:18px 0 12px}
+.kicker{color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:12px;font-weight:bold}
+h1{font-size:clamp(27px,5vw,43px);margin:9px 0 7px}
+.subtitle{color:var(--muted);font-size:15px}
+.panel{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.18);margin:16px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input{background:#fdfaf3;color:#172b3b;border:0;border-radius:10px;padding:12px 14px;font-size:15px;min-width:0;flex:1}
+button{border:0;border-radius:11px;padding:12px 17px;background:var(--gold);color:#172b3b;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:rgba(255,255,255,.13);color:var(--cream);border:1px solid rgba(255,255,255,.2)}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px;font-size:14px}
+.track{height:11px;background:rgba(255,255,255,.13);border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#e9a83c,#ffe19a);transition:width .3s}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;font-size:13px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+.calendar{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.day{min-height:76px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.13);border-radius:13px;color:var(--cream);padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.day .num{font-size:21px;font-weight:bold}
+.day .mark{font-size:19px}
+.day.done{background:rgba(120,198,163,.17);border-color:rgba(120,198,163,.6)}
+.day.current{outline:2px solid var(--gold);background:rgba(242,184,75,.12)}
+.day.locked{opacity:.35;cursor:not-allowed}
+.treebox{text-align:center}
+.tree-scene{position:relative;width:min(100%,270px);height:285px;margin:4px auto 8px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.22))}
+.tree-scene svg{display:block;width:100%;height:100%}
+.ornaments{position:absolute;inset:0;pointer-events:none}
+.toy{position:absolute;transform:translate(-50%,-50%);font-size:clamp(16px,3.4vw,23px);line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.35);animation:appear .35s ease-out both}
+@keyframes appear{from{opacity:0;transform:translate(-50%,-50%) scale(.25)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tree-note{color:var(--muted);font-size:13px}
+h2{font-size:21px;margin:0 0 14px}
+.task-top{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:14px}
+.question{font-size:20px;line-height:1.5;margin:10px 0 18px;color:#fff}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:var(--cream);padding:13px;text-align:left;font-size:16px;line-height:1.35}
+.option:hover{background:rgba(255,255,255,.15)}
+.option.correct{border-color:var(--green);background:rgba(120,198,163,.18)}
+.option.wrong{border-color:var(--red);background:rgba(233,139,131,.16)}
+.feedback{margin-top:14px;padding:13px;border-radius:12px;line-height:1.5;font-size:14px;display:none}
+.feedback.good{display:block;background:rgba(120,198,163,.14);border:1px solid rgba(120,198,163,.45)}
+.feedback.bad{display:block;background:rgba(233,139,131,.12);border:1px solid rgba(233,139,131,.4)}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.hidden{display:none!important}
+.center{text-align:center}
+.complete{font-size:22px;color:var(--gold);font-weight:bold}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.calendar{grid-template-columns:repeat(5,1fr)}.options{grid-template-columns:1fr}.panel{padding:16px}.day{min-height:66px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Зимова математична пригода</div>
+  <h1>🎄 Адвент з алгебри</h1>
+  <div class="subtitle">8 клас · 25 днів · 100 завдань</div>
+</header>
+
+<section class="panel" id="welcome">
+  <h2>Розпочнімо пригоду!</h2>
+  <p class="small">Введи прізвище та ім’я. Прогрес зберігається лише на тому самому пристрої та в тому самому браузері. Щоб продовжити пізніше, відкрий адвент там само й уведи ті самі дані.</p>
+  <div class="row">
+    <input id="studentName" type="text" maxlength="60" placeholder="Прізвище та ім’я" autocomplete="name">
+    <button id="startBtn">До адвенту →</button>
+  </div>
+  <p class="small" style="margin-bottom:0">Після правильної відповіді відкриється наступне запитання. Іграшка з’явиться на ялинці, коли завершиш усі 4 завдання дня.</p>
+</section>
+
+<section id="app" class="hidden">
+  <section class="panel">
+    <div class="progress-head"><strong id="hello"></strong><span id="progressText">0 із 25 днів</span></div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <div class="stats">
+      <div class="stat">🎁 Іграшок: <strong id="toyCount">0</strong></div>
+      <div class="stat">📅 Пройдено днів: <strong id="dayCount">0</strong></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Календар адвенту</h2>
+      <div class="calendar" id="calendar"></div>
+      <p class="small">Відкривай доступні віконця за календарем і повертайся до пройдених днів, щоб переглянути завдання.</p>
+    </section>
+    <section class="panel treebox">
+      <h2>Твоя ялинка</h2>
+      <div class="tree-scene" aria-label="Ялинка, на якій з’являються прикраси">
+        <svg viewBox="0 0 240 270" role="img" aria-hidden="true">
+          <path d="M105 208h30v48h-30z" fill="#80502f"/>
+          <path d="M120 10 72 88h27L52 145h42L34 211h172l-60-66h42l-47-57h27z" fill="#176b48"/>
+          <path d="M120 10 72 88h27L52 145h42L34 211h172l-60-66h42l-47-57h27z" fill="none" stroke="#2d9666" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
+        <div class="ornaments" id="toys"></div>
+      </div>
+      <div class="tree-note" id="treeNote">Виконай завдання дня, щоб отримати прикрасу!</div>
+    </section>
+  </div>
+
+  <section class="panel hidden" id="taskPanel">
+    <div class="task-top"><span id="dayTopic"></span><span id="taskNumber"></span></div>
+    <h2 id="dayTitle"></h2>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button class="secondary" id="backBtn">← До календаря</button>
+      <button id="nextBtn" class="hidden">Наступне запитання →</button>
+    </div>
+  </section>
+</section>
+<footer>Математичний адвент · Алгебра, 8 клас</footer>
+</div>
+
+<script>
+const days = [
+{title:"Повторюємо формули скороченого множення",topic:"Повторення",q:[
+["Розкрий дужки: (x + 5)²",["x² + 25","x² + 10x + 25","x² + 5x + 25","x² − 10x + 25"],1,"Квадрат суми: (a + b)² = a² + 2ab + b². Отже, x² + 10x + 25."],
+["Розклади на множники: a² − 36",["(a − 6)²","(a + 6)²","(a − 6)(a + 6)","(a − 36)(a + 1)"],2,"Різниця квадратів: a² − b² = (a − b)(a + b)."],
+["Спрости: (m − 3)(m + 3)",["m² − 9","m² + 9","m² − 6m + 9","m² + 6m + 9"],0,"Добуток суми й різниці: (m − 3)(m + 3) = m² − 9."],
+["Який вираз дорівнює (2x − 1)²?",["4x² − 1","4x² − 4x + 1","4x² + 4x + 1","2x² − 4x + 1"],1,"Квадрат різниці: (2x − 1)² = 4x² − 4x + 1."]
+]},
+{title:"Розкриття дужок і зведення подібних доданків",topic:"Повторення",q:[
+["Спрости: 3(2x − 5) + 4x",["10x − 15","6x − 15","10x + 15","2x − 15"],0,"Розкриваємо дужки: 6x − 15 + 4x = 10x − 15."],
+["Спрости: 5a − 2(3a − 4)",["−a − 8","−a + 8","11a − 8","−a + 4"],1,"5a − 6a + 8 = −a + 8."],
+["Обчисли значення 2(x + 3) − (x − 1), якщо x = 4.",["9","11","13","15"],1,"2·7 − 3 = 14 − 3 = 11."],
+["Який многочлен тотожно дорівнює 4(y − 2) + 3(1 − y)?",["y − 5","7y − 5","y − 11","−y − 5"],0,"4y − 8 + 3 − 3y = y − 5."]
+]},
+{title:"Розкладання многочленів на множники",topic:"Повторення",q:[
+["Розклади на множники: 6x + 12",["6(x + 2)","6(x + 12)","3(2x + 12)","2(3x + 12)"],0,"Виносимо спільний множник 6: 6x + 12 = 6(x + 2)."],
+["Розклади: x² + 8x + 16",["(x + 8)²","(x + 4)(x − 4)","(x + 4)²","(x − 4)²"],2,"Це квадрат суми: x² + 2·x·4 + 4² = (x + 4)²."],
+["Розклади: 9a² − 25",["(3a − 5)²","(3a − 5)(3a + 5)","(9a − 5)(a + 5)","(3a + 5)²"],1,"Різниця квадратів: (3a)² − 5² = (3a − 5)(3a + 5)."],
+["Який спільний множник можна винести з 8x³ − 12x²?",["2x","4x²","8x²","4x³"],1,"Найбільший спільний множник одночленів — 4x²."]
+]},
+{title:"Степінь із натуральним показником",topic:"Степінь",q:[
+["Що означає запис a⁵?",["a + a + a + a + a","a · 5","a · a · a · a · a","5 · 5 · a"],2,"Степінь із натуральним показником — добуток п’яти однакових множників a."],
+["Обчисли: (−2)⁴",["−16","−8","8","16"],3,"Парний степінь від’ємного числа є додатним: (−2)⁴ = 16."],
+["Обчисли: −3²",["9","−9","−6","6"],1,"Спочатку підносимо 3 до квадрата, потім ставимо знак мінус: −3² = −9."],
+["Яке число є основою степеня 7³?",["3","7","21","73"],1,"У записі aⁿ число a — основа степеня, n — показник."]
+]},
+{title:"Властивості степеня: множення і ділення",topic:"Степінь",q:[
+["Спрости: a⁴ · a³",["a¹²","a⁷","a","a⁴"],1,"Під час множення степенів з однаковими основами показники додають: a⁴ · a³ = a⁷."],
+["Спрости: x⁹ : x⁴ (x ≠ 0)",["x¹³","x³⁶","x⁵","x⁻⁵"],2,"Під час ділення степенів з однаковими основами показники віднімають: x⁹ : x⁴ = x⁵."],
+["Обчисли: 2³ · 2²",["2⁶","2⁵","2¹","4⁵"],1,"2³ · 2² = 2⁵ = 32."],
+["Спрости: b⁶ : b⁶ (b ≠ 0)",["b","0","1","b¹²"],2,"Будь-яке ненульове число, поділене саме на себе, дорівнює 1."]
+]},
+{title:"Степінь степеня, добутку та частки",topic:"Степінь",q:[
+["Спрости: (a³)²",["a⁵","a⁶","a⁹","a"],1,"Під час піднесення степеня до степеня показники перемножують: (a³)² = a⁶."],
+["Спрости: (2x)³",["2x³","6x³","8x³","8x"],2,"Степінь добутку: (2x)³ = 2³x³ = 8x³."],
+["Спрости: (a/b)², b ≠ 0",["a²/b","a/b²","a²/b²","2a/2b"],2,"Степінь частки: (a/b)² = a²/b²."],
+["Обчисли: (3²)²",["3⁴ = 81","3³ = 27","3⁶ = 729","3² = 9"],0,"(3²)² = 3⁴ = 81."]
+]},
+{title:"Степені з цілим показником: нульовий і від’ємний",topic:"Степінь",q:[
+["Чому дорівнює a⁰, якщо a ≠ 0?",["0","1","a","−1"],1,"Нульовий степінь будь-якого ненульового числа дорівнює 1."],
+["Запиши 2⁻³ у вигляді дробу.",["−8","1/8","1/6","8"],1,"a⁻ⁿ = 1/aⁿ, якщо a ≠ 0. Тому 2⁻³ = 1/2³ = 1/8."],
+["Який вираз дорівнює x⁻² (x ≠ 0)?",["−x²","1/x²","x²","1/(2x)"],1,"Від’ємний показник означає обернений степінь: x⁻² = 1/x²."],
+["Обчисли: (1/3)⁻²",["1/9","−1/9","6","9"],3,"(1/3)⁻² = 3² = 9."]
+]},
+{title:"Стандартний вигляд числа",topic:"Стандартний вигляд",q:[
+["Який запис числа 45 000 у стандартному вигляді?",["45 · 10³","4,5 · 10⁴","0,45 · 10⁵","4,5 · 10³"],1,"Стандартний вигляд: a · 10ⁿ, де 1 ≤ a < 10. 45 000 = 4,5 · 10⁴."],
+["Запиши 0,00072 у стандартному вигляді.",["7,2 · 10⁻⁴","72 · 10⁻⁵","7,2 · 10⁴","0,72 · 10⁻³"],0,"Переносимо кому на 4 позиції вправо: 0,00072 = 7,2 · 10⁻⁴."],
+["Яке число більше?",["3,2 · 10⁵","4,1 · 10⁴","Вони рівні","Неможливо визначити"],0,"3,2 · 10⁵ = 320 000, а 4,1 · 10⁴ = 41 000."],
+["Обчисли: (2 · 10³)(3 · 10²)",["5 · 10⁵","6 · 10⁶","6 · 10⁵","6 · 10¹"],2,"Множимо коефіцієнти й додаємо показники: 2·3 · 10³⁺² = 6 · 10⁵."]
+]},
+{title:"Раціональні дроби та їх значення",topic:"Раціональні дроби",q:[
+["Який із виразів є раціональним дробом?",["(x + 2)/5","x + 2/5","x² + 3x","5x − 1"],0,"Раціональний дріб — це дріб, чисельник і знаменник якого є многочленами; знаменник не дорівнює нулю."],
+["За якого значення x дріб 5/(x − 3) не має змісту?",["x = 0","x = 3","x = −3","x = 5"],1,"Знаменник не може дорівнювати нулю: x − 3 = 0, тому x = 3."],
+["Яке значення x не належить ОДЗ дробу (x + 1)/(x + 4)?",["−4","4","−1","0"],0,"Знаменник x + 4 не дорівнює нулю, отже x ≠ −4."],
+["Що називають ОДЗ дробового виразу?",["Усі значення змінної","Значення, за яких чисельник дорівнює нулю","Значення, за яких знаменник не дорівнює нулю","Лише додатні значення змінної"],2,"ОДЗ — усі значення змінної, за яких кожен знаменник виразу відмінний від нуля."]
+]},
+{title:"Знаходимо ОДЗ раціональних дробів",topic:"ОДЗ",q:[
+["Знайди заборонене значення для 7/(2x + 6).",["x = 3","x = −3","x = −6","x = 0"],1,"2x + 6 ≠ 0, звідси x ≠ −3."],
+["Для яких значень x визначений дріб (x − 1)/(x² − 9)?",["x ≠ 3","x ≠ −3","x ≠ −3 і x ≠ 3","Усі дійсні x"],2,"x² − 9 = (x − 3)(x + 3), тому x ≠ 3 і x ≠ −3."],
+["Яка умова ОДЗ для виразу 1/(x(x − 5))?",["x ≠ 0 і x ≠ 5","x ≠ −5","x ≠ 0","x ≠ 5"],0,"Добуток у знаменнику не повинен дорівнювати нулю: x ≠ 0 та x ≠ 5."],
+["Яке значення не належить ОДЗ дробу (x + 2)/(x² + 4)?",["x = 0","x = 2","x = −2","Жодне з наведених"],3,"Для дійсних x вираз x² + 4 завжди додатний, тому всі наведені значення допустимі."]
+]},
+{title:"Скорочення раціональних дробів",topic:"Скорочення дробів",q:[
+["Скороти дріб 6x/9x, якщо x ≠ 0.",["2/3","3/2","2x/3","6/9x"],0,"Ділимо чисельник і знаменник на 3x: отримуємо 2/3."],
+["Скороти: (x² − 9)/(x − 3), x ≠ 3.",["x − 3","x + 3","x² + 3","1"],1,"x² − 9 = (x − 3)(x + 3). Після скорочення залишається x + 3."],
+["Скороти: (4a²b)/(8ab²), a ≠ 0, b ≠ 0.",["a/(2b)","2a/b","b/(2a)","a/(4b)"],0,"Скорочуємо на 4ab: отримуємо a/(2b)."],
+["Який множник можна скоротити в дробі (x + 2)(x − 5)/((x + 2)(x + 1))?",["x − 5","x + 1","x + 2","Жоден"],2,"Спільний множник x + 2 можна скоротити за умови x ≠ −2."]
+]},
+{title:"Додавання раціональних дробів з однаковими знаменниками",topic:"Додавання дробів",q:[
+["Виконай: 3/x + 5/x, x ≠ 0.",["8/(2x)","15/x","8/x","8/x²"],2,"За однакових знаменників додаємо чисельники: (3 + 5)/x = 8/x."],
+["Виконай: (a + 2)/m + (3a − 1)/m.",["(4a + 1)/m","(4a − 1)/2m","(3a + 1)/m","(4a + 3)/m"],0,"Додаємо чисельники: a + 2 + 3a − 1 = 4a + 1."],
+["Спрости: 7/(x − 1) − 2/(x − 1).",["9/(x − 1)","5/(x − 1)","5/(x − 2)","14/(x − 1)"],1,"Віднімаємо чисельники: (7 − 2)/(x − 1) = 5/(x − 1)."],
+["Обчисли: 2/(a + 1) + a/(a + 1).",["(a + 2)/(a + 1)","2a/(a + 1)","(a + 3)/(a + 1)","a + 2"],0,"Сума чисельників дорівнює a + 2? 2 + a = a + 2. Правильний вираз — (a + 2)/(a + 1), варіант 1."]
+]},
+{title:"Додавання і віднімання дробів із різними знаменниками",topic:"Додавання та віднімання",q:[
+["Зведи до спільного знаменника: 1/x + 1/2x.",["2/(2x)","3/(2x)","1/(3x)","2/(3x)"],1,"Спільний знаменник 2x: 1/x = 2/(2x), тому сума дорівнює 3/(2x)."],
+["Виконай: 1/a − 1/b.",["(a − b)/ab","(b − a)/ab","1/(a − b)","(a + b)/ab"],1,"Спільний знаменник ab: b/(ab) − a/(ab) = (b − a)/ab."],
+["Спрости: 2/(x + 1) + 1/x.",["(3x + 1)/(x(x + 1))","(2x + 1)/(x(x + 1))","3/(2x + 1)","(x + 3)/(x + 1)"],0,"Спільний знаменник x(x + 1): 2x + (x + 1) = 3x + 1."],
+["Виконай: 3/(x − 2) − 1/(x + 2).",["(2x + 8)/(x² − 4)","(2x − 8)/(x² − 4)","2/(x² − 4)","(4x)/(x² − 4)"],0,"Чисельник: 3(x + 2) − (x − 2) = 2x + 8; знаменник (x − 2)(x + 2) = x² − 4."]
+]},
+{title:"Множення раціональних дробів",topic:"Множення дробів",q:[
+["Виконай: (2/a) · (3/b).",["5/ab","6/ab","6/(a + b)","6a/b"],1,"Множимо чисельники й знаменники: 2·3/(ab) = 6/ab."],
+["Спрости: (x/5) · (10/x), x ≠ 0.",["2","2x","10","x/2"],0,"Скорочуємо x та 10/5: результат дорівнює 2."],
+["Виконай: (a² − 4)/(a + 2) · 1/a, a ≠ −2, 0.",["(a − 2)/a","(a + 2)/a","a − 2","(a² − 4)/a"],0,"a² − 4 = (a − 2)(a + 2). Скорочуємо a + 2."],
+["Обчисли: (3x/4y) · (8y²/9x), x ≠ 0, y ≠ 0.",["2y/3","3y/2","2/3y","6y"],0,"Скорочуємо x, y та числові множники: (3·8)/(4·9) · y = 2y/3."]
+]},
+{title:"Ділення раціональних дробів",topic:"Ділення дробів",q:[
+["Щоб поділити один раціональний дріб на інший, потрібно…",["додати дроби","помножити на обернений дріб","помножити знаменники","відняти чисельники"],1,"Ділення на дріб замінюємо множенням на обернений дріб; дільник не повинен дорівнювати нулю."],
+["Виконай: (a/3) : (a/6), a ≠ 0.",["1/2","2","a²/18","a/2"],1,"(a/3) · (6/a) = 2."],
+["Спрости: (x/5) : (x²/25), x ≠ 0.",["x","5/x","x/5","5x"],1,"(x/5) · (25/x²) = 5/x."],
+["Виконай: (a² − 9)/(a) : (a + 3)/a, a ≠ 0, −3.",["a − 3","a + 3","(a − 3)/a","a² − 9"],0,"Ділимо на дріб: (a² − 9)/a · a/(a + 3). Розкладаємо різницю квадратів і скорочуємо: a − 3."]
+]},
+{title:"Раціональні вирази: комбіновані дії",topic:"Раціональні дроби",q:[
+["Спрости: (x/3) · (9/x²), x ≠ 0.",["3/x","x/3","9x","3x"],0,"Множимо та скорочуємо: 9x/(3x²) = 3/x."],
+["Спрости: 1/x + 2/x², x ≠ 0.",["(x + 2)/x²","3/x","(1 + 2x)/x²","3/x²"],0,"Зводимо до знаменника x²: x/x² + 2/x² = (x + 2)/x². Правильна відповідь — варіант 1."],
+["Виконай: (a/b) : (a²/b), a ≠ 0, b ≠ 0.",["a","1/a","1","a²"],1,"(a/b) · (b/a²) = 1/a."],
+["Який вираз є оберненим до (x − 2)/5?",["5/(x − 2)","(x − 2)/5","5(x − 2)","(x + 2)/5"],0,"Обернений дріб отримуємо перестановкою чисельника та знаменника; x ≠ 2."]
+]},
+{title:"ОДЗ і скорочення: уважність до обмежень",topic:"ОДЗ та скорочення",q:[
+["Після скорочення (x² − 4)/(x − 2) отримали x + 2. Яке обмеження зберігається?",["x ≠ 2","x ≠ −2","x ≠ 0","Обмежень немає"],0,"Початковий знаменник x − 2 не дорівнював нулю, тому x ≠ 2 навіть після скорочення."],
+["Знайди ОДЗ виразу 1/(x² − 1).",["x ≠ 1","x ≠ −1","x ≠ −1 і x ≠ 1","Усі дійсні числа"],2,"x² − 1 = (x − 1)(x + 1), тому x ≠ 1 і x ≠ −1."],
+["Які значення треба виключити з ОДЗ дробу (x − 5)/(x² + 2x − 15)?",["x = −5 і x = 3","x = 5","x = −3","Жодне"],0,"Знаменник x² + 2x − 15 = (x + 5)(x − 3), тому x ≠ −5 і x ≠ 3."],
+["Чи можна скоротити дріб (x + 1)/(x + 2) на x?",["Так, завжди","Ні, бо x не є спільним множником чисельника й знаменника","Так, якщо x ≠ 0","Ні, бо дріб не має ОДЗ"],1,"Скорочувати можна лише спільні множники, а не окремі доданки."]
+]},
+{title:"Раціональне рівняння: дріб дорівнює нулю",topic:"Раціональні рівняння",q:[
+["Коли дріб A(x)/B(x) дорівнює нулю?",["Коли A(x) = 0 і B(x) ≠ 0","Коли B(x) = 0","Коли A(x) = B(x)","Коли A(x) ≠ 0"],0,"Дріб дорівнює нулю тоді й лише тоді, коли чисельник дорівнює нулю, а знаменник — ні."],
+["Розв’яжи: (x − 4)/(x + 1) = 0.",["x = −1","x = 4","x = 1","Розв’язків немає"],1,"Чисельник x − 4 = 0, тому x = 4. Знаменник при цьому не нульовий."],
+["Розв’яжи: (2x + 6)/(x − 5) = 0.",["x = 5","x = −3","x = 3","x = −5"],1,"2x + 6 = 0, звідси x = −3; знаменник −3 − 5 ≠ 0."],
+["Чи є x = 2 коренем рівняння (x − 2)/(x − 2) = 0?",["Так","Ні, бо x = 2 не належить ОДЗ","Так, після скорочення","Ні, бо чисельник не нуль"],1,"За x = 2 знаменник дорівнює нулю, тому це значення не належить ОДЗ."]
+]},
+{title:"Раціональні рівняння: пропорція",topic:"Раціональні рівняння",q:[
+["У пропорції a/b = c/d (b ≠ 0, d ≠ 0) справджується…",["a + d = b + c","ad = bc","ab = cd","a/b = d/c"],1,"Основна властивість пропорції: добуток крайніх членів дорівнює добутку середніх."],
+["Розв’яжи: x/3 = 4/6.",["x = 1","x = 2","x = 4","x = 6"],1,"Перемножуємо навхрест: 6x = 12, отже x = 2."],
+["Розв’яжи: (x + 1)/5 = 3/5.",["x = 2","x = 3","x = 4","x = 14"],0,"Оскільки знаменники однакові, x + 1 = 3, звідси x = 2."],
+["Розв’яжи: 2/(x − 1) = 1/3.",["x = 5","x = 6","x = 7","x = −5"],2,"Перемножуємо навхрест: 6 = x − 1, тому x = 7."]
+]},
+{title:"Рівняння з раціональними дробами: ОДЗ",topic:"Раціональні рівняння",q:[
+["Яке значення потрібно виключити перед розв’язуванням 3/(x − 2) = 1?",["x = 0","x = 2","x = 3","x = −2"],1,"Знаменник x − 2 не може дорівнювати нулю, тому x ≠ 2."],
+["Розв’яжи: 5/(x + 1) = 1.",["x = 4","x = 5","x = −1","x = 6"],0,"ОДЗ: x ≠ −1. Маємо 5 = x + 1, тому x = 4."],
+["Розв’яжи: (x − 2)/(x + 3) = 0.",["x = −3","x = 2","x = 3","Розв’язків немає"],1,"Чисельник дорівнює нулю при x = 2; знаменник при цьому не нульовий."],
+["Який корінь задовольняє рівняння (x + 2)/(x − 4) = 1?",["x = 4","x = −2","Розв’язків немає","Будь-яке x"],2,"Рівняння дає x + 2 = x − 4, тобто 2 = −4 — суперечність. Коренів немає."]
+]},
+{title:"Розв’язування пропорцій із виразами",topic:"Раціональні рівняння",q:[
+["Розв’яжи: (x − 1)/4 = (x + 2)/7.",["x = 5","x = 3","x = 2","x = −5"],0,"7(x − 1) = 4(x + 2); 7x − 7 = 4x + 8; 3x = 15; x = 5."],
+["Розв’яжи: 3/(x + 2) = 1/2.",["x = 2","x = 4","x = 6","x = −4"],1,"ОДЗ: x ≠ −2. 6 = x + 2, тому x = 4."],
+["Розв’яжи: (2x + 1)/3 = 5.",["x = 7","x = 6","x = 8","x = 5"],0,"2x + 1 = 15, 2x = 14, x = 7."],
+["Яке рівняння рівносильне 2/(x − 1) = 3/4 за умови x ≠ 1?",["8 = 3(x − 1)","2(x − 1) = 12","8(x − 1) = 3","2 = 3(x − 1)"],0,"Перемножуємо навхрест: 2·4 = 3(x − 1), тобто 8 = 3(x − 1)."]
+]},
+{title:"Застосовуємо властивості степенів",topic:"Степені та раціональні дроби",q:[
+["Спрости: (x²)³ · x, x — довільне число.",["x⁵","x⁶","x⁷","x⁹"],2,"(x²)³ = x⁶; x⁶ · x = x⁷."],
+["Спрости: (a³b²)².",["a⁵b⁴","a⁶b⁴","a⁶b²","a⁹b⁴"],1,"Підносимо до степеня кожний множник: a⁶b⁴."],
+["Обчисли: 10⁻².",["−100","−0,01","0,01","100"],2,"10⁻² = 1/10² = 1/100 = 0,01."],
+["Спрости: x⁵/x⁸, x ≠ 0.",["x³","1/x³","x¹³","1/x"],1,"x⁵/x⁸ = x⁻³ = 1/x³."]
+]},
+{title:"Стандартний вигляд і степені",topic:"Стандартний вигляд числа",q:[
+["Запиши 6 300 000 у стандартному вигляді.",["6,3 · 10⁵","63 · 10⁵","6,3 · 10⁶","0,63 · 10⁷"],2,"6 300 000 = 6,3 · 10⁶."],
+["Запиши 0,000009 у стандартному вигляді.",["9 · 10⁻⁶","9 · 10⁶","0,9 · 10⁻⁵","90 · 10⁻⁶"],0,"Кому переносимо на 6 позицій вправо: 9 · 10⁻⁶."],
+["Обчисли: (4 · 10⁵) : (2 · 10²).",["2 · 10³","2 · 10⁷","8 · 10³","2 · 10²"],0,"Ділимо коефіцієнти й віднімаємо показники: 2 · 10³."],
+["Який коефіцієнт у стандартному записі 8,04 · 10⁻³?",["10⁻³","8,04","−3","0,00804"],1,"Коефіцієнт — число 8,04; воно задовольняє умову 1 ≤ a < 10."]
+]},
+{title:"Змішані дії з раціональними дробами",topic:"Повторення теми",q:[
+["Спрости: (x² − 1)/(x + 1), x ≠ −1.",["x − 1","x + 1","x² − 1","1 − x"],0,"Розкладаємо чисельник: (x − 1)(x + 1), скорочуємо x + 1."],
+["Виконай: 2/x − 1/(2x), x ≠ 0.",["3/(2x)","1/(2x)","1/x","3/x"],0,"Спільний знаменник 2x: 4/(2x) − 1/(2x) = 3/(2x)."],
+["Спрости: (a² − 4)/(a − 2), a ≠ 2.",["a − 2","a + 2","a² + 2","1"],1,"a² − 4 = (a − 2)(a + 2), тому після скорочення залишається a + 2."],
+["Розв’яжи: (x − 3)/(x + 1) = 0.",["x = −1","x = 1","x = 3","Розв’язків немає"],2,"Чисельник дорівнює нулю при x = 3; знаменник не дорівнює нулю."]
+]},
+{title:"Підсумкове повторення: степені та многочлени",topic:"Повторення",q:[
+["Спрости: (2a²)² · a³.",["4a⁵","4a⁷","2a⁷","4a¹²"],1,"(2a²)² = 4a⁴; 4a⁴ · a³ = 4a⁷."],
+["Розклади на множники: x² − 10x + 25.",["(x + 5)²","(x − 5)²","(x − 25)(x + 1)","(x − 10)(x + 5)"],1,"Це квадрат різниці: x² − 2·x·5 + 5² = (x − 5)²."],
+["Спрости: 3(x − 2) − 2(x + 1).",["x − 8","x − 4","5x − 8","x − 6"],0,"3x − 6 − 2x − 2 = x − 8."],
+["Який вираз дорівнює (a + 4)(a − 4)?",["a² + 16","a² − 8a + 16","a² − 16","a² + 8a + 16"],2,"Добуток суми й різниці дорівнює різниці квадратів: a² − 16."]
+]},
+{title:"Фінальний математичний виклик",topic:"Усе разом",q:[
+["Знайди значення 2⁴ · 2⁻².",["2² = 4","2⁶ = 64","2⁻⁶","2⁸"],0,"Додаємо показники: 2⁴ · 2⁻² = 2² = 4."],
+["Спрости: (x² − 9)/(x + 3), x ≠ −3.",["x − 3","x + 3","x² − 3","1"],0,"Різниця квадратів: (x − 3)(x + 3); скорочуємо x + 3."],
+["Розв’яжи: (2x − 6)/(x + 5) = 0.",["x = −5","x = 3","x = 5","Розв’язків немає"],1,"2x − 6 = 0, звідси x = 3; знаменник 3 + 5 ≠ 0."],
+["Число 0,00034 у стандартному вигляді — це…",["3,4 · 10⁻⁴","3,4 · 10⁴","34 · 10⁻⁴","0,34 · 10⁻³"],0,"0,00034 = 3,4 · 10⁻⁴. Вітаємо із завершенням адвенту!"]
+]}
+];
+
+// Стандартний вигляд числа вже опрацьовано в окремому дні; цей додатковий блок об’єднуємо з повторенням.
+days.splice(22,1);
+
+const decorations = ["🔴","⭐","🎀","🟡","❄️","🔔","🧸","💫","🟢","🎁","🕯️","🧡","🌟","🦌","🔵","🎄","🪄","🧣","🍬","🧤","🧦","🪽","🪅","✨","👑"];
+const $ = id => document.getElementById(id);
+let student = "", progress = [], currentDay = 0, questionIndex = 0, answered = false;
+function todayLimit(){const d=new Date(); return d.getMonth()===11 ? Math.min(d.getDate(),25) : 25;}
+function storageKey(){return "algebraAdvent8_v1_"+student.trim().toLocaleLowerCase("uk-UA").replace(/\s+/g," ");}
+function save(){try{localStorage.setItem(storageKey(),JSON.stringify({progress,updated:new Date().toISOString()}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(storageKey())||"{}");progress=Array.isArray(d.progress)?d.progress.filter(n=>Number.isInteger(n)&&n>=0&&n<25):[];}catch(e){progress=[];}}
+function renderProgress(){
+  const count=progress.length;
+  $("progressText").textContent=count+" із 25 днів";
+  $("progressFill").style.width=(count/25*100)+"%";
+  $("toyCount").textContent=count;
+  $("dayCount").textContent=count;
+  const spots=[[50,17],[39,29],[61,30],[29,43],[48,42],[70,44],[20,57],[38,55],[58,56],[79,58],[32,68],[49,67],[68,69],[42,79],[57,81],[25,51],[74,35],[52,51],[15,68],[85,68],[35,35],[64,77],[47,90],[72,51],[27,78]];
+  $("toys").innerHTML=progress.slice().sort((a,b)=>a-b).map(i=>'<span class="toy" style="left:'+spots[i][0]+'%;top:'+spots[i][1]+'%">'+decorations[i]+'</span>').join("");
+  $("treeNote").textContent=count===25?"Усі віконця відкрито! Ти завершив(ла) адвент!":count===0?"Виконай завдання дня, щоб прикрасити ялинку!":"Ще "+(25-count)+" "+(count===24?"день":count>=21?"днів":"дні")+" до повністю прикрашеної ялинки!";
+  renderCalendar();
+}
+function renderCalendar(){
+  const cal=$("calendar");cal.innerHTML="";
+  for(let i=0;i<25;i++){
+    const done=progress.includes(i),locked=(i+1>todayLimit());
+    const b=document.createElement("button");b.className="day"+(done?" done":"")+(locked?" locked":"")+(i===currentDay?" current":"");
+    b.disabled=locked;b.innerHTML='<span class="num">'+(i+1)+'</span><span class="mark">'+(done?decorations[i]:(locked?"🔒":"❄️"))+'</span>';
+    b.title=done?"День пройдено":locked?"Ще не настав час цього віконця":"Відкрити день "+(i+1);
+    b.addEventListener("click",()=>openDay(i));cal.appendChild(b);
+  }
+}
+function openDay(i){
+  if(i+1>todayLimit())return;
+  currentDay=i;questionIndex=0;
+  $("taskPanel").classList.remove("hidden");
+  $("dayTopic").textContent=days[i].topic;
+  $("dayTitle").textContent="День "+(i+1)+". "+days[i].title;
+  renderQuestion();
+  renderCalendar();
+  $("taskPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderQuestion(){
+  const q=days[currentDay].q[questionIndex];answered=false;
+  $("taskNumber").textContent="Запитання "+(questionIndex+1)+" із 4";
+  $("question").textContent=q[0];
+  $("options").innerHTML="";
+  $("feedback").className="feedback";$("feedback").textContent="";
+  $("nextBtn").classList.add("hidden");
+  q[1].forEach((choice,i)=>{
+    const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+choice;
+    b.addEventListener("click",()=>choose(i,b));$("options").appendChild(b);
+  });
+}
+function choose(index,button){
+  if(answered)return;
+  const q=days[currentDay].q[questionIndex];
+  if(index===q[2]){
+    answered=true;button.classList.add("correct");
+    [...$("options").children].forEach(b=>b.disabled=true);
+    $("feedback").className="feedback good";
+    $("feedback").textContent="Правильно! "+q[3];
+    $("nextBtn").textContent=questionIndex===3?"Завершити день 🎁":"Наступне запитання →";
+    $("nextBtn").classList.remove("hidden");
+  }else{
+    button.classList.add("wrong");button.disabled=true;
+    $("feedback").className="feedback bad";
+    $("feedback").textContent="Не зовсім так. Спробуй ще раз — правильна відповідь відкриється після вибору.";
+  }
+}
+$("nextBtn").addEventListener("click",()=>{
+  if(!answered)return;
+  if(questionIndex<3){questionIndex++;renderQuestion();}
+  else{
+    if(!progress.includes(currentDay)){progress.push(currentDay);save();}
+    renderProgress();
+    $("question").textContent="🎉 Чудова робота! Ти виконав(ла) всі 4 завдання цього дня.";
+    $("options").innerHTML="";
+    $("taskNumber").textContent="День завершено";
+    $("feedback").className="feedback good";
+    $("feedback").textContent="На ялинці з’явилася нова прикраса. Можеш обрати наступне доступне віконце.";
+    $("nextBtn").classList.add("hidden");
+  }
+});
+$("backBtn").addEventListener("click",()=>{$("taskPanel").classList.add("hidden");renderCalendar();});
+$("startBtn").addEventListener("click",()=>{
+  const name=$("studentName").value.trim();
+  if(name.length<3){$("studentName").focus();$("studentName").style.outline="2px solid var(--red)";return;}
+  student=name;load();
+  $("welcome").classList.add("hidden");$("app").classList.remove("hidden");
+  $("hello").textContent="Вітаємо, "+student+"!";
+  renderProgress();
+});
+$("studentName").addEventListener("keydown",e=>{if(e.key==="Enter")$("startBtn").click();});
+</script>
+</body>
+</html>
